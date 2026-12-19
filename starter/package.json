@@ -1,0 +1,27 @@
+{
+  "name": "video-kit",
+  "version": "1.0.0",
+  "description": "直式短影音 Remotion 起手專案",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "remotion studio src/index.ts",
+    "preview": "remotion render src/index.ts Short out/preview.mp4 --scale=0.5",
+    "final": "remotion render src/index.ts Short out/final.mp4",
+    "check": "tsc",
+    "vo": "node scripts/tts.mjs",
+    "storyboard": "node scripts/storyboard.mjs"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.539",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "remotion": "4.0.539"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.7",
+    "typescript": "5.9.3"
+  }
+}
