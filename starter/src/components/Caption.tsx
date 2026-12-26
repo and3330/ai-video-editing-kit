@@ -39,18 +39,28 @@ const lineStartsByLength = (lines: string[], frames: number): number[] => {
 	return starts;
 };
 
-export const Caption: React.FC<{text: string; frames: number; timing?: Timing}> = ({text, frames, timing}) => {
-	const frame = useCurrentFrame();
-	const {fps} = useVideoConfig();
-	const lines = text
+const splitLines = (text: string) =>
+	text
 		.split('/')
 		.map((l) => l.trim())
 		.filter(Boolean);
+
+// 每句字幕從第幾格開始。Short.tsx 也用它讓照片跟著句子換。
+export const captionLineStarts = (text: string, frames: number, fps: number, timing?: Timing): number[] => {
+	const lines = splitLines(text);
+	if (lines.length === 0) return [];
+	return (timing && lineStartsFromTiming(lines, timing, fps)) || lineStartsByLength(lines, frames);
+};
+
+export const Caption: React.FC<{text: string; frames: number; timing?: Timing}> = ({text, frames, timing}) => {
+	const frame = useCurrentFrame();
+	const {fps} = useVideoConfig();
+	const lines = splitLines(text);
 	if (lines.length === 0) {
 		return null;
 	}
 
-	const starts = (timing && lineStartsFromTiming(lines, timing, fps)) || lineStartsByLength(lines, frames);
+	const starts = captionLineStarts(text, frames, fps, timing);
 	let current = 0;
 	for (let i = 0; i < starts.length; i++) {
 		if (frame >= starts[i]) current = i;

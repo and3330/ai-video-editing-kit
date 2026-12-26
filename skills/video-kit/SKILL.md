@@ -1,28 +1,30 @@
 ---
 name: video-kit
-description: 做 9:16 直式短影音的完整流程：先想清楚鉤子與結構，本機 Whisper 轉逐字稿找剪點，ElevenLabs 配音，Remotion 上字幕與綜藝字卡，HyperFrames 做圖卡，產生網頁分鏡板讓使用者逐鏡審，再出預覽與 1080p 定稿。使用者給影片素材說「幫我剪」「剪成短影音」「剪成廣告」「上字幕」，或沒有素材說「幫我做一支短影音」「幫我配音」「寫短影音腳本」時使用。
+description: 做 9:16 直式短影音的完整流程：先想清楚鉤子與結構，本機 Whisper 轉逐字稿找剪點，ElevenLabs 配音，Remotion 上字幕與綜藝字卡，HyperFrames 做圖卡，產生網頁分鏡板讓使用者逐鏡審，再出預覽與 1080p 定稿。使用者給影片素材說「幫我剪」「剪成短影音」「剪成廣告」「上字幕」，給一批照片說「用這些照片做一支影片」「照片做成故事」，或沒有素材說「幫我做一支短影音」「幫我配音」「寫短影音腳本」時使用。
 ---
 
 # 直式短影音剪輯流程
 
-成品：1080×1920、30fps 的直式短片，有逐句字幕（黃色強調詞）、跳出字卡、每個剪點輕微彈入。
+成品：1080×1920、30fps 的直式短片，有逐句字幕（黃色強調詞）、跳出字卡、轉場，照片會慢慢推近或平移。
 
-兩種做法，可以混用：
+三種做法，可以混用：
 
 | 做法 | 什麼時候用 | 聲音來源 |
 |---|---|---|
 | 口播剪輯 | 使用者給了講話的影片 | 素材原聲 |
 | 配音片 | 沒有口播，只有主題、文章、畫面素材 | ElevenLabs 配音 |
+| 照片故事片 | 使用者給的是一批照片 | ElevenLabs 配音，或只配音樂 |
 
 剪輯、逐字稿、字幕、算圖都在本機跑，不需要金鑰：FFmpeg、Whisper（透過 HyperFrames 的 `transcribe`）、HyperFrames、Remotion。只有配音要使用者自己的 ElevenLabs 帳號。
 
-## 先讀這三份
+## 先讀這幾份
 
 | 什麼時候 | 讀哪份 |
 |---|---|
 | 每支片動手之前 | `references/short-video-logic.md`（鉤子、結構、留哪些話、節奏、腳本寫法） |
 | 要配音時 | `references/voiceover.md`（ElevenLabs 金鑰、選聲音、配音、放進剪輯表） |
 | 寫字幕時 | `references/captions.md`（斷句、強調詞、對時、樣式、輸出 .srt） |
+| 素材是照片時 | `references/photo-story.md`（看照片、問事實、故事骨架、一張照片一句話、轉場與照片動態） |
 
 ## 鐵則
 
@@ -214,6 +216,20 @@ ffprobe -v error -show_entries format=duration:stream=codec_type,width,height -o
 6. **排剪輯表**：`src/edit.ts` 每段寫 `{vo: 'id', bg: '檔名', caption: '…', card: {…}}`，`video` 留 `null`。
 7. 接回第 4 節的檢查與預覽，再走第 6–8 步。
 
+## 照片故事片（素材是一批照片）
+
+照片不會說話，故事要先寫出來。先讀 `references/photo-story.md`，照下面做：
+
+1. **看照片**：每一張實際打開看，記下內容、直式或橫式、主體位置；量尺寸決定 `fit`。照片複製進起手專案的 `public/`，用好認的檔名。
+2. **問事實**：誰、在哪、發生什麼事、結果、有沒有數字、看完要觀眾做什麼。照片看不出來的事不能自己編。
+3. **選骨架、寫旁白**：從前後對比、一段過程、一個人的故事、清單、幕後揭露挑一種。開場用最強的那張。一張照片一句旁白，講照片上看不到的事。
+4. **給使用者看腳本表（鏡號、照片、旁白、字卡），等他同意**。同意前不要配音。
+5. **配音**：照 `references/voiceover.md`。使用者不要旁白、只要配音樂時跳過這步，段落用 `dur` 或每張 2.5 秒。
+6. **排剪輯表**：`src/edit.ts` 每段寫 `{vo, photos: [...], caption, transition}`，`video` 留 `null`。整支片用 `transition` 選一種預設轉場，其他只在有意義的地方用。
+7. 接回第 4 節的檢查，照片片多抽「每張照片一格」和「轉場中間一格」看，再做分鏡板、預覽、定稿。
+
+口播片也可以穿插照片：在口播段加 `photos`，畫面換成照片，聲音還是口播原聲。
+
 ## 只用 HyperFrames（沒裝 Remotion 時）
 
 流程第 1、2、3、6、7 步相同，第 4 步改成：
@@ -235,4 +251,8 @@ ffprobe -v error -show_entries format=duration:stream=codec_type,width,height -o
 | 加背景音樂 | 音樂檔放 `public/`，在 `src/edit.ts` 加 `music` |
 | 要 .srt 字幕檔 | 看 `references/captions.md` 最後一節 |
 | 這句不要 | 從 `segments` 刪掉那一段，重跑預覽 |
+| 轉場太花／想換轉場 | 改 `src/edit.ts` 的 `transition`（整支片）或某一段的 `transition`；要慢一點改 `transitionSeconds` |
+| 照片被裁掉、臉被切到 | 那張照片改 `fit: 'blur'`（整張顯示），或加 `focus: 'center top'` 保住上方 |
+| 照片不要動／動的方向不對 | 那張照片寫 `move: 'none'`，或指定 `in`／`out`／`left`／`right`／`up`／`down` |
+| 這張照片停久一點 | 把它拆成自己一段，配一句長一點的旁白，或用 `dur` 指定秒數 |
 | 貼回一段【分鏡回饋】 | 照每一鏡的意見改 `src/edit.ts`，只改標「要修改」的鏡，改完重跑 `npm run storyboard` |
