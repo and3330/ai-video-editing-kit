@@ -19,6 +19,8 @@ const OUT = join(ROOT, 'out', 'storyboard');
 const TMP = join(OUT, '.tmp');
 const BUNDLE = join(OUT, '.bundle');
 const VO_TAIL = 0.15; // 要跟 src/Short.tsx 的 VO_TAIL 一樣
+const PHOTO_SECONDS = 2.5; // 要跟 src/Short.tsx 的 PHOTO_SECONDS 一樣
+const TRANSITION_NAMES = {fade: '淡入', slide: '推入', zoom: '放大淡入', flash: '閃白'};
 
 const die = (msg) => {
 	console.error(`✗ ${msg}`);
@@ -64,15 +66,26 @@ const main = async () => {
 	const shots = EDIT.segments.map((seg, i) => {
 		let seconds;
 		let source;
+		const pics = (seg.photos ?? (seg.bg ? [seg.bg] : [])).map((p) => (typeof p === 'string' ? p : p.file));
 		if (seg.vo) {
 			if (!vo[seg.vo]) die(`第 ${i + 1} 鏡用了配音「${seg.vo}」，但還沒配音。先跑 node scripts/tts.mjs`);
 			seconds = vo[seg.vo].duration + VO_TAIL;
-			source = `配音 ${seg.vo}${seg.bg ? `，畫面 ${seg.bg}` : '，色塊底'}`;
-		} else {
-			if (seg.from === undefined || seg.to === undefined) die(`第 ${i + 1} 鏡沒有 from／to，也沒有 vo`);
+			source = `配音 ${seg.vo}${pics.length === 1 ? `，畫面 ${pics[0]}` : pics.length ? '' : '，色塊底'}`;
+		} else if (seg.from !== undefined && seg.to !== undefined) {
 			seconds = seg.to - seg.from;
 			source = EDIT.video ? `${EDIT.video} ${fmt(seg.from)}–${fmt(seg.to)}` : '示範色塊底';
+		} else if (seg.dur !== undefined) {
+			seconds = seg.dur;
+			source = `固定 ${seg.dur} 秒`;
+		} else if (pics.length) {
+			seconds = pics.length * PHOTO_SECONDS;
+			source = `每張 ${PHOTO_SECONDS} 秒`;
+		} else {
+			die(`第 ${i + 1} 鏡沒有 from／to、vo、dur，也沒有 photos`);
 		}
+		if (pics.length && !(seg.vo && pics.length === 1)) source += `；畫面 ${pics.join('、')}`;
+		const tr = i === 0 ? 'cut' : seg.transition ?? EDIT.transition ?? 'cut';
+		if (tr !== 'cut') source += `；轉場 ${TRANSITION_NAMES[tr] || tr}`;
 		const frames = Math.max(1, Math.round(seconds * FPS));
 		const shot = {
 			n: i + 1,
