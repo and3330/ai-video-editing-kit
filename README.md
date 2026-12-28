@@ -75,6 +75,12 @@ cd ai-video-editing-kit; powershell -ExecutionPolicy Bypass -File .\install.ps1
 
 AI 會先寫腳本給你看，你同意後才配音（配音會扣你的 ElevenLabs 額度，它會先告訴你大約幾個字元）。
 
+只有照片也可以：
+
+> 用 video-kit 把這個資料夾的照片做成一支 30 秒的短影音，這是我們咖啡店從裝修到開幕的過程
+
+AI 會先看每張照片、問你照片背後的事（誰、在哪、發生什麼），再寫旁白腳本給你看。成片有轉場、照片慢動態、配音和字幕；不想要旁白也可以只配音樂。
+
 ### ElevenLabs 金鑰
 
 到 [ElevenLabs](https://elevenlabs.io) 網站的個人設定 → API Keys 產生一把，然後重跑安裝腳本，在最後一步貼上。Mac 存在鑰匙圈，Windows 存成你帳號的環境變數，都不會寫進專案檔案。**不要把金鑰貼給 AI。**
@@ -89,6 +95,7 @@ skills/video-kit/           剪輯流程
   references/short-video-logic.md   短影音思考邏輯（鉤子、結構、節奏、腳本）
   references/voiceover.md           ElevenLabs 配音
   references/captions.md            字幕
+  references/photo-story.md         照片故事片（故事骨架、轉場、照片動態）
 skills/video-kit-setup/     環境檢查
 starter/                    Remotion 起手專案（字幕、字卡、剪輯表、配音腳本、分鏡板腳本）
 THIRD-PARTY.md              用到的外部軟體與授權
